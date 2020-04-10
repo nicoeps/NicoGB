@@ -37,7 +37,7 @@ void Cartridge::load(std::string path) {
         }
 
         cartridgeRAM.resize(ramSize);
-        std::fill(cartridgeRAM.begin(), cartridgeRAM.end(), 0);
+        std::fill_n(cartridgeRAM.begin(), ramSize, 0);
 
         // Title
         std::fill_n(title.begin(), 16, 0);
