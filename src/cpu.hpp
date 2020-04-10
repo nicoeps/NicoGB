@@ -73,7 +73,6 @@ class CPU {
         uint8_t readByte();
         uint16_t readb16();
 
-        void writeStack(uint16_t r);
         void push(uint16_t r);
         uint16_t pop();
 

@@ -140,14 +140,10 @@ uint16_t CPU::readb16() {
 }
 
 // Stack
-void CPU::writeStack(uint16_t r) {
-    write(--SP, r >> 8);
-    write(--SP, r & 0x00FF);
-}
-
 void CPU::push(uint16_t r) {
     tick();
-    writeStack(r);
+    write(--SP, r >> 8);
+    write(--SP, r & 0x00FF);
 }
 
 uint16_t CPU::pop() {
