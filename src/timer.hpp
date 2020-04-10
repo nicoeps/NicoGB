@@ -7,7 +7,7 @@ class Timer {
         union {
             struct {
                 uint8_t low;
-                uint8_t div;
+                uint8_t divider;
             };
             struct {
                 uint16_t counter;

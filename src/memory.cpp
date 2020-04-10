@@ -91,7 +91,7 @@ uint8_t Memory::read(uint16_t address) {
     } else if ((address >= 0xFF00 && address <= 0xFF7F) || address == 0xFFFF) {
         switch (address) {
             case 0xFF00: return joypad.read();
-            case 0xFF04: return timer.div;
+            case 0xFF04: return timer.divider;
             case 0xFF05: return timer.tima;
             case 0xFF06: return timer.tma;
             case 0xFF07: return timer.tac | 0xF8;

@@ -6,7 +6,7 @@ Timer::Timer() {
 
 void Timer::init() {
     counter = 0;
-    div = 0;
+    divider = 0;
     tima = 0;
     tma = 0;
     tac = 0;
