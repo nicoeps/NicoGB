@@ -26,3 +26,5 @@ Drag and drop a file onto the window to run it
 | B        | X        |
 | Start    | Enter    |
 | Select   | Shift    |
+| Quit     | Q        |
+| Restart  | R        |
