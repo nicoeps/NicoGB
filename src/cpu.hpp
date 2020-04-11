@@ -38,6 +38,7 @@ class CPU {
         uint8_t opcode;
 
         bool halted;
+        bool haltBug;
         uint8_t IRQ;
         bool IME;
 

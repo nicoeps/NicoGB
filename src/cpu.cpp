@@ -12,6 +12,7 @@ const uint8_t CARRY = 0x10;
 const uint8_t V_BLANK = 0x01;
 const uint8_t LCD_STAT = 0x02;
 const uint8_t TIMER = 0x04;
+const uint8_t SERIAL = 0x08;
 const uint8_t JOYPAD = 0x10;
 
 const uint16_t IE = 0xFFFF;
@@ -32,6 +33,7 @@ void CPU::init() {
 
     totalCycles = 0;
     halted = 0;
+    haltBug = 0;
     IRQ = 0;
     IME = 0;
     run = true;
@@ -371,57 +373,45 @@ void CPU::cycle() {
         memory.interrupt(0x10);
     }
 
-    if (IME || halted) {
-        interrupt = memory.read(IF) & memory.read(IE);
+    interrupt = memory.read(IF) & memory.read(IE) & 0x1F;
+    if (IME && interrupt != 0) {
+        IME = 0;
+        tick();
+        tick();
+        push(PC);
         if (interrupt & V_BLANK) {
-            if (IME == 1) {
-                tick();
-                tick();
-                push(PC);
-                PC = 0x40;
-                memory.write(IF, memory.read(IF) & ~V_BLANK);
-            }
-            IME = 0;
-            halted = 0;
+            PC = 0x40;
+            memory.write(IF, memory.read(IF) & ~V_BLANK);
         } else if (interrupt & LCD_STAT) {
-            if (IME == 1) {
-                tick();
-                tick();
-                push(PC);
-                PC = 0x48;
-                memory.write(IF, memory.read(IF) & ~LCD_STAT);
-            }
-            IME = 0;
-            halted = 0;
+            PC = 0x48;
+            memory.write(IF, memory.read(IF) & ~LCD_STAT);
         } else if (interrupt & TIMER) {
-            if (IME == 1) {
-                tick();
-                tick();
-                push(PC);
-                PC = 0x50;
-                memory.write(IF, memory.read(IF) & ~TIMER);
-            }
-            IME = 0;
-            halted = 0;
+            PC = 0x50;
+            memory.write(IF, memory.read(IF) & ~TIMER);
+        } else if (interrupt & SERIAL) {
+            PC = 0x58;
+            memory.write(IF, memory.read(IF) & ~SERIAL);
         } else if (interrupt & JOYPAD) {
-            if (IME == 1) {
-                tick();
-                tick();
-                push(PC);
-                PC = 0x60;
-                memory.write(IF, memory.read(IF) & ~JOYPAD);
-            }
-            IME = 0;
-            halted = 0;
+            PC = 0x60;
+            memory.write(IF, memory.read(IF) & ~JOYPAD);
         }
     }
 
     if (halted) {
-        tick();
-        return;
+        if (interrupt != 0) {
+            halted = 0;
+        } else {
+            tick();
+            return;
+        }
     }
 
     opcode = readByte();
+
+    if (haltBug) {
+        haltBug = 0;
+        PC--;
+    }
 
     switch (opcode) {
         // 8-Bit Transfer and Input/Output Instructions
@@ -1242,7 +1232,13 @@ void CPU::cycle() {
         case 0xFB: IRQ = 2; break;
 
         // HALT
-        case 0x76: halted = 1; break;
+        case 0x76:
+            if (IME || interrupt == 0) {
+                halted = 1;
+            } else {
+                haltBug = 1;
+            }
+            break;
 
         // STOP
         case 0x10: break;
